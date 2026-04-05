@@ -59,7 +59,7 @@ pip install uv
 From the project root:
 
 ```bash
-crewai install
+crewai installl
 ```
 
 ## Environment Variables
