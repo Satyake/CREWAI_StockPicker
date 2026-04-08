@@ -1,10 +1,12 @@
-from crewai import Agent, Crew, Process, Task
+from crewai import Agent, Crew, Process, Task, Memory
 from crewai.project import CrewBase, agent, crew, task
 from crewai.agents.agent_builder.base_agent import BaseAgent
 from crewai_tools import SerperDevTool
 from typing import List
 from pydantic import BaseModel
 from .tools.push_tool import PushNotificationTool
+
+
 
 class TrendingCompany(BaseModel):
     """A company that is in the news and attracting attention"""
@@ -49,7 +51,7 @@ class Stockpicker():
     @agent
     def trending_company_finder(self) -> Agent:
         return Agent(config=self.agents_config['trending_company_finder'],
-                     tools=[SerperDevTool()])
+                     tools=[SerperDevTool()],memory=True)
     
     @agent
     def financial_researcher(self) -> Agent:
@@ -60,7 +62,8 @@ class Stockpicker():
     def stock_picker(self) -> Agent:
         return Agent(
             config=self.agents_config['stock_picker'],
-            tools=[PushNotificationTool()]
+            tools=[PushNotificationTool()],
+            memory=True
         )
     
 
@@ -91,12 +94,24 @@ class Stockpicker():
             allow_delegation=True
         )
 
+        #create short erm memory
+        memory=Memory(
+            storage="./memory/",
+            embedder={
+                "provider":"openai",
+                "config":{"model":"text-embedding-3-small"}
+
+
+            }
+        )
+
         crew=Crew(
             agents=self.agents,
             tasks=self.tasks,
             process=Process.hierarchical,
             verbose=True,
-            manager_agent=manager
+            manager_agent=manager,
+            memory=memory
         )
         return crew
 
